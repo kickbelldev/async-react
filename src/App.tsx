@@ -1,8 +1,10 @@
+import { TodoList } from '@/components/TodoList'
+
 function App() {
   return (
-    <>
-      <h1>Hello World</h1>
-    </>
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <TodoList />
+    </div>
   )
 }
 
