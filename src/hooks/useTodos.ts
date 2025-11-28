@@ -1,51 +1,55 @@
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import type { Todo } from '@/types/todo'
-
-const initialTodos: Todo[] = [
-  { id: 1, text: 'React 프로젝트 세팅하기', completed: true },
-  { id: 2, text: 'shadcn 컴포넌트 설치', completed: true },
-  { id: 3, text: '투두리스트 UI 만들기', completed: false },
-  { id: 4, text: 'API 연동하기', completed: false },
-  { id: 5, text: '테스트 코드 작성', completed: false },
-]
+import * as todoApi from '@/api/todoApi'
+import type { TodoFilter } from '@/api/todoApi'
 
 export function useTodos() {
-  const [todos, setTodos] = useState<Todo[]>(initialTodos)
+  const [todos, setTodos] = useState<Todo[]>([])
   const [searchQuery, setSearchQuery] = useState('')
+  const [filter, setFilter] = useState<TodoFilter>('all')
+  const [refreshKey, setRefreshKey] = useState(0)
 
-  const handleToggle = (id: number) => {
-    setTodos((prev) =>
-      prev.map((todo) =>
-        todo.id === id ? { ...todo, completed: !todo.completed } : todo
-      )
-    )
-  }
+  useEffect(() => {
+    let ignore = false
 
-  const handleAdd = (text: string) => {
-    if (text.trim() === '') return
-    const newTodo: Todo = {
-      id: Date.now(),
-      text: text.trim(),
-      completed: false,
+    async function fetchTodos() {
+      const result = await todoApi.getTodos(searchQuery, filter)
+      if (!ignore) {
+        setTodos(result)
+      }
     }
-    setTodos((prev) => [...prev, newTodo])
+
+    fetchTodos()
+
+    return () => {
+      ignore = true
+    }
+  }, [searchQuery, filter, refreshKey])
+
+  const refresh = useCallback(() => {
+    setRefreshKey((k) => k + 1)
+  }, [])
+
+  const handleToggle = async (id: number) => {
+    await todoApi.toggleTodo(id)
+    refresh()
   }
 
-  const handleDelete = (id: number) => {
-    setTodos((prev) => prev.filter((todo) => todo.id !== id))
+  const handleAdd = async (text: string) => {
+    if (text.trim() === '') return
+    await todoApi.addTodo(text)
+    refresh()
   }
 
-  const filteredTodos = todos.filter((todo) =>
-    todo.text.toLowerCase().includes(searchQuery.toLowerCase())
-  )
-
-  const activeTodos = filteredTodos.filter((todo) => !todo.completed)
-  const completedTodos = filteredTodos.filter((todo) => todo.completed)
+  const handleDelete = async (id: number) => {
+    await todoApi.deleteTodo(id)
+    refresh()
+  }
 
   return {
-    todos: filteredTodos,
-    activeTodos,
-    completedTodos,
+    todos,
+    filter,
+    setFilter,
     searchQuery,
     setSearchQuery,
     handleToggle,

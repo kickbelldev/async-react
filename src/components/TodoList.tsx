@@ -5,11 +5,17 @@ import { TodoFilterTabs } from '@/components/TodoFilterTabs'
 import { TodoItemList } from '@/components/TodoItemList'
 import { useTodos } from '@/hooks/useTodos'
 
+const emptyMessages = {
+  all: '항목이 없습니다',
+  active: '진행중인 항목이 없습니다',
+  completed: '완료된 항목이 없습니다',
+}
+
 function TodoList() {
   const {
     todos,
-    activeTodos,
-    completedTodos,
+    filter,
+    setFilter,
     searchQuery,
     setSearchQuery,
     handleToggle,
@@ -26,38 +32,15 @@ function TodoList() {
         </div>
       </CardHeader>
       <CardContent>
-        <TodoFilterTabs
-          allContent={
-            <>
-              <TodoItemList
-                items={todos}
-                emptyMessage="항목이 없습니다"
-                onToggle={handleToggle}
-                onDelete={handleDelete}
-              />
-              <AddTodoButton onAdd={handleAdd} />
-            </>
-          }
-          activeContent={
-            <>
-              <TodoItemList
-                items={activeTodos}
-                emptyMessage="진행중인 항목이 없습니다"
-                onToggle={handleToggle}
-                onDelete={handleDelete}
-              />
-              <AddTodoButton onAdd={handleAdd} />
-            </>
-          }
-          completedContent={
-            <TodoItemList
-              items={completedTodos}
-              emptyMessage="완료된 항목이 없습니다"
-              onToggle={handleToggle}
-              onDelete={handleDelete}
-            />
-          }
-        />
+        <TodoFilterTabs value={filter} onValueChange={setFilter}>
+          <TodoItemList
+            items={todos}
+            emptyMessage={emptyMessages[filter]}
+            onToggle={handleToggle}
+            onDelete={handleDelete}
+          />
+          {filter !== 'completed' && <AddTodoButton onAdd={handleAdd} />}
+        </TodoFilterTabs>
       </CardContent>
     </Card>
   )

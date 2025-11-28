@@ -1,19 +1,20 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { ReactNode } from 'react'
+import type { TodoFilter } from '@/api/todoApi'
 
 interface TodoFilterTabsProps {
-  allContent: ReactNode
-  activeContent: ReactNode
-  completedContent: ReactNode
+  value: TodoFilter
+  onValueChange: (value: TodoFilter) => void
+  children: ReactNode
 }
 
 function TodoFilterTabs({
-  allContent,
-  activeContent,
-  completedContent,
+  value,
+  onValueChange,
+  children,
 }: TodoFilterTabsProps) {
   return (
-    <Tabs defaultValue="all">
+    <Tabs value={value} onValueChange={(v) => onValueChange(v as TodoFilter)}>
       <TabsList className="w-full">
         <TabsTrigger value="all" className="flex-1">
           전체
@@ -25,18 +26,11 @@ function TodoFilterTabs({
           완료
         </TabsTrigger>
       </TabsList>
-      <TabsContent value="all" className="mt-4">
-        {allContent}
-      </TabsContent>
-      <TabsContent value="active" className="mt-4">
-        {activeContent}
-      </TabsContent>
-      <TabsContent value="completed" className="mt-4">
-        {completedContent}
+      <TabsContent value={value} className="mt-4">
+        {children}
       </TabsContent>
     </Tabs>
   )
 }
 
 export { TodoFilterTabs }
-
