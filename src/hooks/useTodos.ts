@@ -7,6 +7,7 @@ export interface ApiCall {
   id: string
   startTime: number
   duration: number
+  params: string
 }
 
 export type LoadingState = Record<ApiName, ApiCall[]>
@@ -23,11 +24,15 @@ export function useTodos() {
     toggleTodo: [],
   })
 
-  const startApiCall = (name: ApiName, duration: number): string => {
+  const startApiCall = (
+    name: ApiName,
+    duration: number,
+    params: string
+  ): string => {
     const id = `${name}-${Date.now()}-${Math.random()}`
     setLoading((prev) => ({
       ...prev,
-      [name]: [...prev[name], { id, startTime: Date.now(), duration }],
+      [name]: [...prev[name], { id, startTime: Date.now(), duration, params }],
     }))
     return id
   }
@@ -44,7 +49,13 @@ export function useTodos() {
 
     async function fetchTodos() {
       const duration = todoApi.getDelays().getTodos
-      const callId = startApiCall('getTodos', duration)
+      const params = [
+        searchQuery && `query="${searchQuery}"`,
+        `filter=${filter}`,
+      ]
+        .filter(Boolean)
+        .join(', ')
+      const callId = startApiCall('getTodos', duration, params)
       const result = await todoApi.getTodos(searchQuery, filter)
       endApiCall('getTodos', callId)
       if (!ignore) {
@@ -65,7 +76,7 @@ export function useTodos() {
 
   const handleToggle = async (id: number) => {
     const duration = todoApi.getDelays().toggleTodo
-    const callId = startApiCall('toggleTodo', duration)
+    const callId = startApiCall('toggleTodo', duration, `id=${id}`)
     await todoApi.toggleTodo(id)
     endApiCall('toggleTodo', callId)
     refresh()
@@ -74,7 +85,7 @@ export function useTodos() {
   const handleAdd = async (text: string) => {
     if (text.trim() === '') return
     const duration = todoApi.getDelays().addTodo
-    const callId = startApiCall('addTodo', duration)
+    const callId = startApiCall('addTodo', duration, `text="${text}"`)
     await todoApi.addTodo(text)
     endApiCall('addTodo', callId)
     refresh()
@@ -82,7 +93,7 @@ export function useTodos() {
 
   const handleDelete = async (id: number) => {
     const duration = todoApi.getDelays().deleteTodo
-    const callId = startApiCall('deleteTodo', duration)
+    const callId = startApiCall('deleteTodo', duration, `id=${id}`)
     await todoApi.deleteTodo(id)
     endApiCall('deleteTodo', callId)
     refresh()

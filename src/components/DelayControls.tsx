@@ -22,16 +22,21 @@ interface DelayControlsProps {
 
 function ProgressBar({ call }: { call: ApiCall }) {
   return (
-    <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-      <div
-        className="h-full bg-primary rounded-full"
-        style={{
-          width: '100%',
-          transform: 'scaleX(0)',
-          transformOrigin: 'left',
-          animation: `progress ${call.duration}ms linear forwards`,
-        }}
-      />
+    <div className="space-y-0.5">
+      <div className="text-xs text-muted-foreground font-mono truncate">
+        {call.params}
+      </div>
+      <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+        <div
+          className="h-full bg-primary rounded-full"
+          style={{
+            width: '100%',
+            transform: 'scaleX(0)',
+            transformOrigin: 'left',
+            animation: `progress ${call.duration}ms linear forwards`,
+          }}
+        />
+      </div>
     </div>
   )
 }
@@ -52,9 +57,9 @@ function DelayControls({ loading }: DelayControlsProps) {
       <CardHeader>
         <CardTitle className="text-sm font-medium">API 지연시간 (ms)</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent>
         {(Object.keys(labels) as Array<ApiName>).map((key) => (
-          <div key={key} className="space-y-2">
+          <div key={key} className="space-y-2 py-4 not-last:border-b">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">{labels[key]}</span>
               <span className="font-mono">{delays[key]}ms</span>
@@ -65,7 +70,7 @@ function DelayControls({ loading }: DelayControlsProps) {
               max={3000}
               step={100}
             />
-            <div className="space-y-1">
+            <div className="space-y-2">
               {loading[key].map((call) => (
                 <ProgressBar key={call.id} call={call} />
               ))}
