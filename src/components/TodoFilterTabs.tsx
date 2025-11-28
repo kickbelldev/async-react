@@ -1,6 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { ReactNode } from 'react'
-import type { TodoFilter } from '@/api/todoApi'
+import type { TodoFilter } from '@/types/todo'
 
 interface TodoFilterTabsProps {
   value: TodoFilter

@@ -4,8 +4,9 @@ import { AddTodoButton } from '@/components/AddTodoButton'
 import { TodoFilterTabs } from '@/components/TodoFilterTabs'
 import { TodoItemList } from '@/components/TodoItemList'
 import { useTodos } from '@/hooks/useTodos'
+import type { TodoFilter } from '@/types/todo'
 
-const emptyMessages = {
+const emptyMessages: Record<TodoFilter, string> = {
   all: '항목이 없습니다',
   active: '진행중인 항목이 없습니다',
   completed: '완료된 항목이 없습니다',

@@ -1,6 +1,4 @@
-import type { Todo } from '@/types/todo'
-
-export type TodoFilter = 'all' | 'active' | 'completed'
+import type { Todo, TodoFilter } from '@/types/todo'
 
 let todos: Todo[] = [
   { id: 1, text: 'React 프로젝트 세팅하기', completed: true },
