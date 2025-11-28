@@ -8,10 +8,40 @@ let todos: Todo[] = [
   { id: 5, text: '테스트 코드 작성', completed: false },
 ]
 
+export type ApiName = 'getTodos' | 'addTodo' | 'deleteTodo' | 'toggleTodo'
+
+export interface ApiDelays {
+  getTodos: number
+  addTodo: number
+  deleteTodo: number
+  toggleTodo: number
+}
+
+let delays: ApiDelays = {
+  getTodos: 1000,
+  addTodo: 1000,
+  deleteTodo: 1000,
+  toggleTodo: 1000,
+}
+
+export function setDelays(newDelays: Partial<ApiDelays>) {
+  delays = { ...delays, ...newDelays }
+}
+
+export function getDelays(): ApiDelays {
+  return { ...delays }
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
 export async function getTodos(
   query?: string,
   filter?: TodoFilter
 ): Promise<Todo[]> {
+  await delay(delays.getTodos)
+
   let result = [...todos]
 
   if (query) {
@@ -30,6 +60,8 @@ export async function getTodos(
 }
 
 export async function addTodo(text: string): Promise<Todo> {
+  await delay(delays.addTodo)
+
   const newTodo: Todo = {
     id: Date.now(),
     text: text.trim(),
@@ -40,10 +72,13 @@ export async function addTodo(text: string): Promise<Todo> {
 }
 
 export async function deleteTodo(id: number): Promise<void> {
+  await delay(delays.deleteTodo)
   todos = todos.filter((todo) => todo.id !== id)
 }
 
 export async function toggleTodo(id: number): Promise<Todo | null> {
+  await delay(delays.toggleTodo)
+
   const todo = todos.find((t) => t.id === id)
   if (!todo) return null
 
